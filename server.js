@@ -6,18 +6,15 @@ const path = require('path');
 const app = express();
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Connected to MongoDB Atlas'))
     .catch(err => console.error('MongoDB Connection Error:', err));
 
-const itemSchema = new mongoose.Schema({
+const Item = mongoose.model('Item', new mongoose.Schema({
     title: { type: String, required: true },
     description: { type: String, required: true }
-});
-
-const Item = mongoose.model('Item', itemSchema);
+}));
 
 app.get('/api/items', async (req, res) => {
     try {
@@ -29,11 +26,11 @@ app.get('/api/items', async (req, res) => {
 });
 
 app.post('/api/items', async (req, res) => {
-    const newItem = new Item({
-        title: req.body.title,
-        description: req.body.description
-    });
     try {
+        const newItem = new Item({
+            title: req.body.title,
+            description: req.body.description
+        });
         const savedItem = await newItem.save();
         res.status(201).json(savedItem);
     } catch (err) {
@@ -63,6 +60,7 @@ app.delete('/api/items/:id', async (req, res) => {
     }
 });
 
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public/index.html')));
 app.get('/home', (req, res) => res.sendFile(path.join(__dirname, 'public/home.html')));
@@ -75,5 +73,5 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    console.log(`🚀 Server is running on port ${PORT}`);
 });
